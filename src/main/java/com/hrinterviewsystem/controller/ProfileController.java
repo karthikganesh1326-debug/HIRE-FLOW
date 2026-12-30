@@ -1,0 +1,7 @@
+package com.hrinterviewsystem.controller;
+import com.hrinterviewsystem.repository.UserRepository;import org.springframework.security.core.Authentication;import org.springframework.security.core.annotation.AuthenticationPrincipal;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController public class ProfileController{private final UserRepository users;public ProfileController(UserRepository u){users=u;}
+ @PutMapping("/api/profile") public org.springframework.http.ResponseEntity<?> update(@AuthenticationPrincipal String id,@RequestBody Map<String,Object>b){var u=users.findById(id);if(u.isEmpty())return org.springframework.http.ResponseEntity.status(404).body(Map.of("message","User not found"));var x=u.get();if(b.get("name") instanceof String v)x.name=v;if(b.get("email") instanceof String v)x.email=v;if(b.containsKey("avatar"))x.avatar=Objects.toString(b.get("avatar"),"");users.save(x);return org.springframework.http.ResponseEntity.ok(Map.of("message","Profile updated","user",Map.of("name",x.name,"email",x.email,"avatar",x.avatar==null?"":x.avatar)));}
+ @GetMapping("/api/protected/profile") public Map<String,Object> protectedProfile(Authentication authentication){Object details=authentication.getDetails();return Map.of("message","This is a protected profile route","user",details instanceof Map<?,?> claims?claims:Map.of("userId",authentication.getName()));}
+ @GetMapping("/") public String root(){return "Backend is running";}
+}

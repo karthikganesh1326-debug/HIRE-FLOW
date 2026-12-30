@@ -1,0 +1,8 @@
+package com.hrinterviewsystem.controller;
+import com.hrinterviewsystem.entity.InterviewQuestion;import com.hrinterviewsystem.service.ApplicationService;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/interview-questions") public class InterviewQuestionController{private final ApplicationService s;public InterviewQuestionController(ApplicationService s){this.s=s;}
+ @GetMapping("/{interviewId}") public List<InterviewQuestion> all(@PathVariable String interviewId){return s.questions.findByInterviewIdOrderByOrderAsc(interviewId);}
+ @PostMapping public org.springframework.http.ResponseEntity<?> create(@RequestBody Map<String,Object>b){try{return org.springframework.http.ResponseEntity.status(201).body(s.questions.save(s.merge(new InterviewQuestion(),b)));}catch(Exception e){return org.springframework.http.ResponseEntity.badRequest().body(Map.of("error",Objects.toString(e.getMessage(),"Invalid question")));}}
+ @PutMapping("/{id}") public org.springframework.http.ResponseEntity<?> update(@PathVariable String id,@RequestBody Map<String,Object>b){var found=s.questions.findById(id);if(found.isEmpty())return org.springframework.http.ResponseEntity.ok().body(null);try{var q=found.get();s.merge(q,b);return org.springframework.http.ResponseEntity.ok(s.questions.save(q));}catch(Exception e){return org.springframework.http.ResponseEntity.badRequest().body(Map.of("error",Objects.toString(e.getMessage(),"Invalid question")));}}
+ @DeleteMapping("/{id}") public org.springframework.http.ResponseEntity<?> delete(@PathVariable String id){s.questions.deleteById(id);return org.springframework.http.ResponseEntity.ok(Map.of("success",true));}
+}
