@@ -1,0 +1,1 @@
+{"name":"hr-interview-mongo-to-mysql-migration","private":true,"version":"1.0.0","scripts":{"migrate":"node migrate.js","dry-run":"node migrate.js --dry-run","apply":"node migrate.js --apply"},"dependencies":{"mongodb":"^6.20.0","mysql2":"^3.15.0"}}
